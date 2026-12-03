@@ -1,0 +1,82 @@
+name: CI/CD Pipeline - Integration Solutions
+
+on:
+  push:
+    branches: [ "develop" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+
+jobs:
+  security_and_quality:
+    name: Análisis Estático, Dependencias y Secretos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Escaneo de Secretos (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: GHAS Dependency Review
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: critical
+
+      - name: SonarCloud Scan & Quality Gate
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Configurar Snyk CLI
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: snyk/actions/setup@master
+
+      - name: Snyk Análisis Estático (SAST)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk code test --severity-threshold=critical
+
+  build_test_scout:
+    name: Docker Build, Pruebas Unitarias y Docker Scout
+    runs-on: ubuntu-latest
+    needs: [security_and_quality]
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Login en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Construir imagen Docker
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/netops-infra-toolkit:latest .
+
+      - name: Ejecutar pruebas unitarias dentro del contenedor
+        run: docker run --rm ${{ secrets.DOCKERHUB_USERNAME }}/netops-infra-toolkit:latest npm test
+
+      - name: Escaneo de vulnerabilidades con Docker Scout
+        uses: docker/scout-action@v1
+        with:
+          command: cves
+          image: ${{ secrets.DOCKERHUB_USERNAME }}/netops-infra-toolkit:latest
+          only-severities: critical
+          exit-code: true
+
+      - name: Publicar imagen en Docker Hub (solo si todo fue exitoso)
+        if: success()
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/netops-infra-toolkit:latest
