@@ -4,6 +4,7 @@
  * letras minúsculas, números y guiones, y tener máximo 24 caracteres.
  */
 export function isValidResourceName(name: string): boolean {
+  if (name.endsWith('-')) return false;
   const regex = /^[a-z][a-z0-9-]{0,23}$/;
   return regex.test(name);
 }
