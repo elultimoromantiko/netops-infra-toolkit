@@ -39,3 +39,11 @@ test/
     cidr-validator.test.ts
     resource-name-validator.test.ts
 ```
+
+## Estrategia de Branching y Semantic Versioning
+- **main**: código estable y listo para producción, asociado a tags de versión (`vX.Y.Z`).
+- **develop**: rama de integración continua donde convergen las funcionalidades antes de preparar un release.
+- **feature/**: nuevas características creadas desde `develop` y fusionadas a `develop` mediante Pull Request.
+- **release/**: preparación de una versión desde `develop` hacia `main` (y sincronización de vuelta a `develop`).
+- **hotfix/**: correcciones urgentes desde `main` hacia `main` y `develop` mediante Pull Request.
+- **Semantic Versioning (`MAJOR.MINOR.PATCH`)**: `MAJOR` para cambios incompatibles, `MINOR` para nuevas funcionalidades compatibles y `PATCH` para correcciones de errores.
