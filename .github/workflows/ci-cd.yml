@@ -80,3 +80,37 @@ jobs:
       - name: Publicar imagen en Docker Hub (solo si todo fue exitoso)
         if: success()
         run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/netops-infra-toolkit:latest
+      deploy_production:
+    name: Pruebas de Aceptación y Despliegue Simulado
+    runs-on: ubuntu-latest
+    needs: [build_test_scout]
+    environment: production
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Ejecutar pruebas de aceptación
+        run: |
+          echo "Ejecutando pruebas de aceptación previas a producción..."
+          npm ci && npm test
+
+      - name: Despliegue continuo en entorno de producción simulado
+        run: |
+          echo "Desplegando versión validada en entorno de producción simulado..." 
+          deploy_production:
+    name: Pruebas de Aceptación y Despliegue Simulado
+    runs-on: ubuntu-latest
+    needs: [build_test_scout]
+    environment: production
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Ejecutar pruebas de aceptación
+        run: |
+          echo "Ejecutando pruebas de aceptación previas a producción..."
+          npm ci && npm test
+
+      - name: Despliegue continuo en entorno de producción simulado
+        run: |
+          echo "Desplegando versión validada en entorno de producción simulado..." 
