@@ -47,3 +47,5 @@ test/
 - **release/**: preparación de una versión desde `develop` hacia `main` (y sincronización de vuelta a `develop`).
 - **hotfix/**: correcciones urgentes desde `main` hacia `main` y `develop` mediante Pull Request.
 - **Semantic Versioning (`MAJOR.MINOR.PATCH`)**: `MAJOR` para cambios incompatibles, `MINOR` para nuevas funcionalidades compatibles y `PATCH` para correcciones de errores.
+
+- **Nota hotfix**: corrección puntual aplicada sobre `main`.
